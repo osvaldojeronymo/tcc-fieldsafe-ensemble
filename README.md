@@ -67,6 +67,32 @@ docker run --rm -it -v $PWD:/work -v /path/to/bags:/bags fieldsafe:ros   bash -l
 
 # 4) Preparar subset RGB (normalização + split 70/15/15)
 python -m src.data.prepare_rgb_subset --input datasets/extract_114121 --output datasets/fieldsafe_rgb_ready
+
+## Execução
+
+- `show_final_summary.py`: gera sumário de resultados finais (a ser conectado aos artefatos de predição reais).
+- `src/ensemble_runner_placeholder.py`: gera um resumo de cobertura de sinais usando `manifest.csv`.
+- `run_ensemble.py`: wrapper para o `fusion/engine.py` consumindo predições em formato simples.
+
+### Formatos de entrada (predições)
+
+- YOLO (`preds/yolo/<seq>/<image_id>.json`):
+  - `{ "image_id": "<id>", "boxes": [{"x1": 10, "y1": 20, "x2": 100, "y2": 180, "cls": "tractor", "conf": 0.71}] }`
+- SegNet (`preds/segnet/<seq>/<image_id>.png`):
+  - PNG máscara semântica por pixel.
+- Autoencoder (`preds/autoencoder/<seq>/<image_id>.json`):
+  - `{ "image_id": "<id>", "anom_boxes": [{"x1": 30, "y1": 50, "x2": 70, "y2": 90, "score": 0.6}] }`
+
+### Executar ensemble
+
+```
+SEQ="2016-10-25-11-09-42" \
+YOLO_PREDS_DIR="preds/yolo/${SEQ}" \
+SEGNET_MASKS_DIR="preds/segnet/${SEQ}" \
+AE_PREDS_DIR="preds/autoencoder/${SEQ}" \
+OUT_SUMMARY="preds/ensemble/${SEQ}_summary.json" \
+python run_ensemble.py
+```
 ```
 
 ## Dataset
